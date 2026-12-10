@@ -4,7 +4,7 @@ module Api
       class SessionsController < ApplicationController
         include Serialization
 
-        before_action :set_study_session, only: %i[show update destroy pause resume finish]
+        before_action :set_study_session, only: %i[show update destroy pause resume finish change_item]
 
         rescue_from ActiveRecord::RecordInvalid do |e|
           render_errors(e.record)
@@ -67,6 +67,18 @@ module Api
           attrs = params.require(:session).permit(:learning, :rating, :item_done)
           @study_session.finish!(learning: attrs[:learning], rating: attrs[:rating], item_done: attrs[:item_done])
           render json: { session: serialize_session(@study_session.reload), progress: ::Study::Progress.new.to_h }
+        end
+
+        # POST /api/v1/study/sessions/:id/change_item { item_id } — troca o material da sessão em andamento.
+        def change_item
+          item = ::Study::Item.find_by(id: params[:item_id])
+          if item.nil?
+            return render json: { errors: [ "Material não encontrado" ], fields: { item_id: [ "não encontrado" ] } },
+                          status: :unprocessable_entity
+          end
+
+          @study_session.change_item!(item)
+          render json: serialize_session(@study_session.reload)
         end
 
         private

@@ -34,6 +34,20 @@ module Api
           settings.as_json(only: %i[daily_minutes weekly_goal count_weekends free_days_per_month])
         end
 
+        UPCOMING_LIMIT = 3
+
+        # Próximos materiais pendentes do tema do dia (o da sessão em andamento ou o da sugestão), sem o atual.
+        def upcoming_items(session, suggestion)
+          if session&.in_progress?
+            topic_id, current_id = session.topic_id, session.item_id
+          elsif suggestion
+            topic_id, current_id = suggestion.topic.id, suggestion.item&.id
+          end
+          return [] unless topic_id
+
+          ::Study::Item.where(topic_id:).pending.where.not(id: current_id).limit(UPCOMING_LIMIT).map { |item| serialize_item(item) }
+        end
+
         def today_payload
           date = ::Study::StudyDay.today
           settings = ::Study::Setting.current
@@ -43,6 +57,7 @@ module Api
             study_date: date,
             session: session && serialize_session(session, settings:),
             suggestion: suggestion && { topic: serialize_topic(suggestion.topic), item: suggestion.item && serialize_item(suggestion.item) },
+            upcoming: upcoming_items(session, suggestion),
             topics_count: ::Study::Topic.count,
             progress: ::Study::Progress.new(date:, settings:).to_h,
             settings: serialize_settings(settings)

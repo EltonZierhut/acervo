@@ -103,6 +103,43 @@ class StudyApiTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "hoje mostra os próximos materiais do tema e a sessão em andamento troca de material" do
+    topic = create_topic
+    first = create_item(topic["id"], title: "Cap. 1")
+    second = create_item(topic["id"], title: "Cap. 2")
+    third = create_item(topic["id"], title: "Cap. 3")
+    other = create_item(create_topic(name: "Escrita")["id"], title: "ADR")
+
+    travel_to NOW do
+      get api_v1_study_today_path
+      assert_equal first["id"], json.dig("suggestion", "item", "id")
+      assert_equal [ second["id"], third["id"] ], json["upcoming"].map { |i| i["id"] }
+
+      post api_v1_study_sessions_path, as: :json, params: { session: { topic_id: topic["id"] } }
+      session_id = json["id"]
+
+      post change_item_api_v1_study_session_path(session_id), as: :json, params: { item_id: third["id"] }
+      assert_response :ok
+      assert_equal [ third["id"], "Cap. 3", "Cap. 3" ], [ json["item_id"], json["item_title"], json.dig("item", "title") ]
+
+      post change_item_api_v1_study_session_path(session_id), as: :json, params: { item_id: other["id"] }
+      assert_response :unprocessable_entity
+      assert json["fields"].key?("item_id")
+
+      get api_v1_study_today_path
+      assert_equal [ first["id"], second["id"] ], json["upcoming"].map { |i| i["id"] }
+
+      # Material apagado no meio da sessão: o título fica, o material some e dá para trocar.
+      delete api_v1_study_item_path(third["id"]), as: :json
+      get api_v1_study_today_path
+      assert_nil json.dig("session", "item")
+      assert_equal "Cap. 3", json.dig("session", "item_title")
+      post change_item_api_v1_study_session_path(session_id), as: :json, params: { item_id: first["id"] }
+      assert_response :ok
+      assert_equal "Cap. 1", json["item_title"]
+    end
+  end
+
   test "pular e usar folga" do
     topic = create_topic
     travel_to NOW do

@@ -59,6 +59,24 @@ module Study
       assert_raises(ActiveRecord::RecordInvalid) { session.finish!(learning: "de novo") }
     end
 
+    test "troca o material só por outro pendente do mesmo tema e só em andamento" do
+      other = @topic.items.create!(title: "Cap. 2")
+      foreign = Topic.create!(name: "Outro").items.create!(title: "x")
+      t0 = Time.zone.local(2026, 12, 10, 9)
+      session = Session.start!(topic: @topic, date: t0.to_date, now: t0)
+
+      session.change_item!(other)
+      assert_equal [ other, "Cap. 2" ], [ session.reload.item, session.item_title ]
+      assert_raises(ActiveRecord::RecordInvalid) { session.change_item!(foreign) }
+
+      @item.update!(done: true)
+      assert_raises(ActiveRecord::RecordInvalid) { session.reload.change_item!(@item) }
+
+      session.reload.finish!(learning: "ok", now: t0 + 30.minutes)
+      @item.update!(done: false)
+      assert_raises(ActiveRecord::RecordInvalid) { session.change_item!(@item) }
+    end
+
     test "nota fora de 1 a 5 é recusada" do
       session = Session.start!(topic: @topic, date: Date.new(2026, 12, 10))
       session.rating = 6

@@ -83,6 +83,7 @@ export interface Today {
   study_date: string
   session: Session | null
   suggestion: { topic: Topic; item: Item | null } | null
+  upcoming: Item[]
   topics_count: number
   progress: Progress
   settings: Settings

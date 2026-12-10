@@ -112,7 +112,8 @@ const studySession = (id: number, status: string) => ({
 })
 const studySettings = { daily_minutes: 30, weekly_goal: 5, count_weekends: false, free_days_per_month: 2 }
 const studyToday = {
-  study_date: '2026-01-01', session: null, suggestion: { topic: studyTopic, item: studyItem(1, false) }, topics_count: 1,
+  study_date: '2026-01-01', session: null, suggestion: { topic: studyTopic, item: studyItem(1, false) },
+  upcoming: [studyItem(2, false), studyItem(3, false)], topics_count: 1,
   progress: { streak: 12, week_done: 3, week_goal: 5, free_days_left: 2, min_minutes: 20 }, settings: studySettings,
 }
 

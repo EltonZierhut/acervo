@@ -94,6 +94,7 @@ Rails.application.routes.draw do
             post :pause
             post :resume
             post :finish
+            post :change_item
           end
         end
         resource :settings, only: %i[show update]
