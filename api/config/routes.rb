@@ -78,6 +78,27 @@ Rails.application.routes.draw do
         delete "mentorships/:mentorship_id/assessments/:rated_on", to: "assessments#destroy", as: :mentorship_assessment
       end
 
+      # Módulo: Estudos. Materiais são criados e listados dentro do tema e alterados pelo próprio id.
+      namespace :study do
+        get "today", to: "today#show"
+        post "today/skip", to: "today#skip"
+        resources :topics, only: %i[index create update destroy] do
+          post :move, on: :member
+          post :defaults, on: :collection
+          resources :items, shallow: true, only: %i[index create update destroy] do
+            post :move, on: :member
+          end
+        end
+        resources :sessions, only: %i[index create show update destroy] do
+          member do
+            post :pause
+            post :resume
+            post :finish
+          end
+        end
+        resource :settings, only: %i[show update]
+      end
+
       # Próximos módulos entram aqui, cada um no seu namespace.
     end
   end

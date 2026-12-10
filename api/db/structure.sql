@@ -922,6 +922,164 @@ ALTER SEQUENCE public.sessions_id_seq OWNED BY public.sessions.id;
 
 
 --
+-- Name: study_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.study_items (
+    id bigint NOT NULL,
+    topic_id bigint NOT NULL,
+    kind character varying DEFAULT 'article'::character varying NOT NULL,
+    title character varying NOT NULL,
+    url character varying,
+    exercise text,
+    closing_question text,
+    "position" integer NOT NULL,
+    done_at timestamp(6) without time zone,
+    searchable tsvector GENERATED ALWAYS AS (((setweight(to_tsvector('simple'::regconfig, (COALESCE(title, ''::character varying))::text), 'A'::"char") || setweight(to_tsvector('simple'::regconfig, COALESCE(exercise, ''::text)), 'B'::"char")) || setweight(to_tsvector('simple'::regconfig, COALESCE(closing_question, ''::text)), 'B'::"char"))) STORED,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT study_items_kind_valid CHECK (((kind)::text = ANY ((ARRAY['book'::character varying, 'article'::character varying, 'video'::character varying, 'course'::character varying, 'exercise'::character varying, 'real_case'::character varying, 'other'::character varying])::text[])))
+);
+
+
+--
+-- Name: study_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.study_items_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: study_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.study_items_id_seq OWNED BY public.study_items.id;
+
+
+--
+-- Name: study_sessions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.study_sessions (
+    id bigint NOT NULL,
+    study_date date NOT NULL,
+    topic_id bigint,
+    item_id bigint,
+    topic_name character varying,
+    item_title character varying,
+    status character varying DEFAULT 'in_progress'::character varying NOT NULL,
+    elapsed_seconds integer DEFAULT 0 NOT NULL,
+    running_since timestamp(6) without time zone,
+    finished_at timestamp(6) without time zone,
+    learning text,
+    rating integer,
+    free_day boolean DEFAULT false NOT NULL,
+    searchable tsvector GENERATED ALWAYS AS (((setweight(to_tsvector('simple'::regconfig, COALESCE(learning, ''::text)), 'A'::"char") || setweight(to_tsvector('simple'::regconfig, (COALESCE(topic_name, ''::character varying))::text), 'B'::"char")) || setweight(to_tsvector('simple'::regconfig, (COALESCE(item_title, ''::character varying))::text), 'B'::"char"))) STORED,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT study_sessions_elapsed_seconds_positive CHECK ((elapsed_seconds >= 0)),
+    CONSTRAINT study_sessions_rating_range CHECK (((rating IS NULL) OR ((rating >= 1) AND (rating <= 5)))),
+    CONSTRAINT study_sessions_status_valid CHECK (((status)::text = ANY ((ARRAY['in_progress'::character varying, 'done'::character varying, 'skipped'::character varying])::text[])))
+);
+
+
+--
+-- Name: study_sessions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.study_sessions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: study_sessions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.study_sessions_id_seq OWNED BY public.study_sessions.id;
+
+
+--
+-- Name: study_settings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.study_settings (
+    id bigint NOT NULL,
+    daily_minutes integer DEFAULT 30 NOT NULL,
+    weekly_goal integer DEFAULT 5 NOT NULL,
+    count_weekends boolean DEFAULT false NOT NULL,
+    free_days_per_month integer DEFAULT 2 NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT study_settings_daily_minutes_range CHECK (((daily_minutes >= 5) AND (daily_minutes <= 240))),
+    CONSTRAINT study_settings_free_days_range CHECK (((free_days_per_month >= 0) AND (free_days_per_month <= 10))),
+    CONSTRAINT study_settings_weekly_goal_range CHECK (((weekly_goal >= 1) AND (weekly_goal <= 7)))
+);
+
+
+--
+-- Name: study_settings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.study_settings_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: study_settings_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.study_settings_id_seq OWNED BY public.study_settings.id;
+
+
+--
+-- Name: study_topics; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.study_topics (
+    id bigint NOT NULL,
+    name character varying NOT NULL,
+    focus text,
+    weekdays integer[] DEFAULT '{}'::integer[] NOT NULL,
+    "position" integer NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT study_topics_weekdays_valid CHECK ((weekdays <@ ARRAY[0, 1, 2, 3, 4, 5, 6]))
+);
+
+
+--
+-- Name: study_topics_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.study_topics_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: study_topics_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.study_topics_id_seq OWNED BY public.study_topics.id;
+
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1112,6 +1270,34 @@ ALTER TABLE ONLY public.mentoring_ratings ALTER COLUMN id SET DEFAULT nextval('p
 --
 
 ALTER TABLE ONLY public.sessions ALTER COLUMN id SET DEFAULT nextval('public.sessions_id_seq'::regclass);
+
+
+--
+-- Name: study_items id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_items ALTER COLUMN id SET DEFAULT nextval('public.study_items_id_seq'::regclass);
+
+
+--
+-- Name: study_sessions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_sessions ALTER COLUMN id SET DEFAULT nextval('public.study_sessions_id_seq'::regclass);
+
+
+--
+-- Name: study_settings id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_settings ALTER COLUMN id SET DEFAULT nextval('public.study_settings_id_seq'::regclass);
+
+
+--
+-- Name: study_topics id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_topics ALTER COLUMN id SET DEFAULT nextval('public.study_topics_id_seq'::regclass);
 
 
 --
@@ -1319,6 +1505,38 @@ ALTER TABLE ONLY public.schema_migrations
 
 ALTER TABLE ONLY public.sessions
     ADD CONSTRAINT sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: study_items study_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_items
+    ADD CONSTRAINT study_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: study_sessions study_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_sessions
+    ADD CONSTRAINT study_sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: study_settings study_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_settings
+    ADD CONSTRAINT study_settings_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: study_topics study_topics_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_topics
+    ADD CONSTRAINT study_topics_pkey PRIMARY KEY (id);
 
 
 --
@@ -1645,6 +1863,55 @@ CREATE INDEX index_sessions_on_user_id ON public.sessions USING btree (user_id);
 
 
 --
+-- Name: index_study_items_on_searchable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_study_items_on_searchable ON public.study_items USING gin (searchable);
+
+
+--
+-- Name: index_study_items_on_topic_id_and_position; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_study_items_on_topic_id_and_position ON public.study_items USING btree (topic_id, "position");
+
+
+--
+-- Name: index_study_sessions_on_item_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_study_sessions_on_item_id ON public.study_sessions USING btree (item_id);
+
+
+--
+-- Name: index_study_sessions_on_searchable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_study_sessions_on_searchable ON public.study_sessions USING gin (searchable);
+
+
+--
+-- Name: index_study_sessions_on_study_date; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_study_sessions_on_study_date ON public.study_sessions USING btree (study_date);
+
+
+--
+-- Name: index_study_sessions_on_topic_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_study_sessions_on_topic_id ON public.study_sessions USING btree (topic_id);
+
+
+--
+-- Name: index_study_topics_on_lower_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_study_topics_on_lower_name ON public.study_topics USING btree (lower((name)::text));
+
+
+--
 -- Name: index_users_on_email_address; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1681,6 +1948,14 @@ ALTER TABLE ONLY public.flashcards_cards
 
 ALTER TABLE ONLY public.initiatives_task_links
     ADD CONSTRAINT fk_rails_0e007b284e FOREIGN KEY (task_id) REFERENCES public.initiatives_tasks(id) ON DELETE CASCADE;
+
+
+--
+-- Name: study_items fk_rails_2c79ffb045; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_items
+    ADD CONSTRAINT fk_rails_2c79ffb045 FOREIGN KEY (topic_id) REFERENCES public.study_topics(id) ON DELETE CASCADE;
 
 
 --
@@ -1737,6 +2012,14 @@ ALTER TABLE ONLY public.initiatives_runs
 
 ALTER TABLE ONLY public.sessions
     ADD CONSTRAINT fk_rails_758836b4f0 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: study_sessions fk_rails_76d06a9081; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_sessions
+    ADD CONSTRAINT fk_rails_76d06a9081 FOREIGN KEY (topic_id) REFERENCES public.study_topics(id) ON DELETE SET NULL;
 
 
 --
@@ -1812,12 +2095,21 @@ ALTER TABLE ONLY public.initiatives_tasks
 
 
 --
+-- Name: study_sessions fk_rails_e932b01d09; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_sessions
+    ADD CONSTRAINT fk_rails_e932b01d09 FOREIGN KEY (item_id) REFERENCES public.study_items(id) ON DELETE SET NULL;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261210000001'),
 ('20261111000001'),
 ('20261107000001'),
 ('20261103000001'),

@@ -20,3 +20,7 @@ shared:
       name: Mentoria
       description: Questionário, objetivos, encontros, ações e evolução da mentoria recebida
       enabled: true
+    - key: study
+      name: Estudos
+      description: Rotina diária de estudo, com trilha, fila de materiais e sequência de dias
+      enabled: true

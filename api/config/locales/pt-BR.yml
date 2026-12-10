@@ -8,6 +8,10 @@ pt-BR:
       initiatives/initiative: Iniciativa
       initiatives/milestone: Marco
       initiatives/task: Tarefa
+      study/topic: Tema
+      study/item: Material
+      study/session: Sessão
+      study/setting: Configuração
     attributes:
       user:
         email_address: E-mail
@@ -49,6 +53,26 @@ pt-BR:
         content: Código
         tags: Tags
         project: Projeto
+      study/topic:
+        name: Nome
+        focus: Foco
+        weekdays: Dias da semana
+      study/item:
+        kind: Tipo
+        title: Título
+        url: Link
+        exercise: Exercício
+        closing_question: Pergunta de fechamento
+      study/session:
+        study_date: Dia
+        learning: Aprendizado
+        rating: Nota
+        topic_name: Tema
+        free_day: Folga
+      study/setting:
+        daily_minutes: Duração diária
+        weekly_goal: Meta semanal
+        free_days_per_month: Folgas por mês
   errors:
     format: "%{attribute} %{message}"
     messages:
