@@ -46,6 +46,6 @@
 - [X] T018 Request tests em api/test/integration/study_api_test.rb
 - [X] T019 Rotas novas em web/e2e/responsive.spec.ts e respostas simuladas em e2e/mock-api.ts
 - [X] T020 `npm run build`, `npm run lint` e `npm run test:e2e` nas rotas novas (360 px e tela larga, claro e escuro: 20 de 20)
-- [ ] T021 `bin/rails test` (no CI do PR; o ambiente de desenvolvimento desta feature não tinha acesso ao rubygems.org)
+- [X] T021 `bin/rails test` (no CI do PR #26: passou; o ambiente de desenvolvimento não tinha acesso ao rubygems.org)
 - [X] T022 Atualizar a lista de módulos no CLAUDE.md e no README.md
 - [ ] T023 Conferir no app instalado e no celular (roteiro de specs/008-pwa-installable/quickstart.md)
