@@ -97,6 +97,21 @@ module Study
       self
     end
 
+    # Troca o material da sessão em andamento por outro pendente do mesmo tema.
+    def change_item!(new_item)
+      unless in_progress?
+        errors.add(:base, "Só dá para trocar o material de uma sessão em andamento")
+        raise ActiveRecord::RecordInvalid, self
+      end
+      if topic.nil? || new_item.topic_id != topic_id || new_item.done?
+        errors.add(:item_id, "precisa ser pendente do tema da sessão")
+        raise ActiveRecord::RecordInvalid, self
+      end
+
+      update!(item: new_item, item_title: new_item.title)
+      self
+    end
+
     # Fecha o trecho atual e conclui. Com item_done, o material sai da fila.
     def finish!(learning:, rating: nil, item_done: false, now: Time.current)
       unless in_progress?

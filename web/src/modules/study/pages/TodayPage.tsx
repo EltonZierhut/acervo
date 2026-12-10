@@ -5,9 +5,10 @@ import { FinishForm } from '../components/FinishForm'
 import { ItemDetails } from '../components/ItemDetails'
 import { ProgressSummary } from '../components/ProgressSummary'
 import { StudyNav } from '../components/StudyNav'
+import { UpcomingItems } from '../components/UpcomingItems'
 import { useWakeLock } from '../components/useWakeLock'
 import { formatClock, formatDay, formatMinutes, plural, secondsStudied } from '../labels'
-import type { FinishInput, Session, Today, Topic } from '../types'
+import type { FinishInput, Item, Session, Today, Topic } from '../types'
 
 // Tela inicial do módulo: a sessão do dia pronta, o timer e o fechamento (spec 011, História 1).
 export function TodayPage() {
@@ -72,7 +73,8 @@ function TodayBody({ today, busy, run, onChange }: BodyProps) {
   const { session, settings } = today
 
   if (session?.status === 'in_progress') {
-    return <RunningSession key={session.updated_at} session={session} dailyMinutes={settings.daily_minutes} onChange={onChange} />
+    return <RunningSession key={session.updated_at} session={session} upcoming={today.upcoming} dailyMinutes={settings.daily_minutes}
+      onChange={onChange} />
   }
   if (session?.status === 'done') return <DoneSession session={session} />
 
@@ -152,6 +154,7 @@ function SuggestionCard({ today, busy, run }: Omit<BodyProps, 'onChange'>) {
             onClick={() => void run(() => studyApi.start(suggestion.topic.id, suggestion.item?.id))}>
             Começar {minutes} min
           </button>
+          <UpcomingItems items={today.upcoming} />
           {!choosing && (
             <button type="button" className="link-button small st-other" onClick={() => setChoosing(true)}>Estudar outro tema</button>
           )}
@@ -200,10 +203,18 @@ function TopicChooser({ topics, busy, excludeId, onPick }: ChooserProps) {
 }
 
 // Sessão em andamento: timer guardado no servidor, pausa e fechamento.
-function RunningSession({ session: initial, dailyMinutes, onChange }: { session: Session; dailyMinutes: number; onChange: () => void }) {
+interface RunningProps {
+  session: Session
+  upcoming: Item[]
+  dailyMinutes: number
+  onChange: () => void
+}
+
+function RunningSession({ session: initial, upcoming, dailyMinutes, onChange }: RunningProps) {
   const [session, setSession] = useState(initial)
   const [now, setNow] = useState(() => Date.now())
   const [finishing, setFinishing] = useState(false)
+  const [choosingItem, setChoosingItem] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const running = Boolean(session.running_since)
@@ -233,6 +244,20 @@ function RunningSession({ session: initial, dailyMinutes, onChange }: { session:
     }
   }
 
+  const changeItem = async (item: Item) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await studyApi.changeItem(session.id, item.id)
+      onChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível trocar o material')
+      setBusy(false)
+    }
+  }
+
+  const itemMissing = !session.item && Boolean(session.item_title)
+
   const finish = async (input: FinishInput) => {
     await studyApi.finish(session.id, input)
     onChange()
@@ -243,6 +268,28 @@ function RunningSession({ session: initial, dailyMinutes, onChange }: { session:
       <span className="muted small">Estudando</span>
       <h2>{session.topic_name}</h2>
       {session.item && !finishing ? <ItemDetails item={session.item} /> : session.item_title && <p className="st-item-title">{session.item_title}</p>}
+      {itemMissing && !finishing && (
+        <p className="notice">Este material foi removido da fila. {upcoming.length > 0 ? 'Escolha outro abaixo para ver link, exercício e pergunta.' : ''}</p>
+      )}
+      {!finishing && session.topic_id && (upcoming.length > 0) && (
+        choosingItem || itemMissing ? (
+          <div className="st-chooser">
+            <span className="muted small">{session.item_id ? 'Trocar por:' : 'Estudar com:'}</span>
+            <ul className="st-choices">
+              {upcoming.map((item) => (
+                <li key={item.id}>
+                  <button type="button" className="btn st-choice" disabled={busy} onClick={() => void changeItem(item)}>
+                    <span>{item.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!itemMissing && <button type="button" className="link-button small st-other" onClick={() => setChoosingItem(false)}>Cancelar</button>}
+          </div>
+        ) : (
+          <button type="button" className="link-button small st-other" onClick={() => setChoosingItem(true)}>Trocar material</button>
+        )
+      )}
 
       {!finishing ? (
         <>
@@ -259,6 +306,7 @@ function RunningSession({ session: initial, dailyMinutes, onChange }: { session:
             <button type="button" className="btn" disabled={busy} onClick={() => void toggle()}>{running ? 'Pausar' : 'Retomar'}</button>
             <button type="button" className="btn primary" onClick={() => setFinishing(true)}>Encerrar</button>
           </div>
+          {!choosingItem && !itemMissing && <UpcomingItems items={upcoming} />}
         </>
       ) : (
         <>

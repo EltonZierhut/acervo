@@ -34,7 +34,7 @@ sessão conta para a sequência.
 
 | Método e rota | Corpo | Resposta |
 | --- | --- | --- |
-| `GET /today` | | `{ study_date, session: Session \| null, suggestion: { topic: Topic, item: Item \| null } \| null, topics_count, progress: Progress, settings: Settings }` |
+| `GET /today` | | `{ study_date, session: Session \| null, suggestion: { topic: Topic, item: Item \| null } \| null, upcoming: Item[], topics_count, progress: Progress, settings: Settings }`. `upcoming`: até 3 próximos materiais pendentes do tema do dia (o da sessão em andamento ou o da sugestão), sem o material atual |
 | `POST /today/skip` | `{ free_day: true \| false }` | `201` Today (mesmo formato do `GET`); `422` se já houver sessão em andamento ou concluída hoje, ou sem folgas no mês |
 
 ## Sessões
@@ -46,6 +46,7 @@ sessão conta para a sequência.
 | `GET /sessions/:id` | | Session |
 | `POST /sessions/:id/pause` | | Session (só `in_progress`; pausar de novo não muda nada) |
 | `POST /sessions/:id/resume` | | Session |
+| `POST /sessions/:id/change_item` | `{ item_id }` | Session; troca o material da sessão em andamento por outro pendente do mesmo tema (também quando o material dela foi apagado). `422` se não estiver em andamento ou se o material não for pendente do tema |
 | `POST /sessions/:id/finish` | `{ session: { learning, rating?, item_done? } }` | `{ session: Session, progress: Progress }`; `422` sem aprendizado ou se não estiver em andamento |
 | `PATCH /sessions/:id` | `{ session: { learning?, rating? } }` | Session; só sessões concluídas |
 | `DELETE /sessions/:id` | | `204` |

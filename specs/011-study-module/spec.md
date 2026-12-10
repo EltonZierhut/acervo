@@ -139,7 +139,8 @@ A pessoa encontra o que aprendeu antes, buscando nos aprendizados.
 
 - Sessão de um dia anterior esquecida em andamento: aparece no histórico como "em andamento" e pode ser encerrada ou
   apagada; não impede a sessão de hoje.
-- Material apagado depois de usado: a sessão guarda o título dele.
+- Material apagado depois de usado: a sessão guarda o título dele. Se a sessão ainda estiver em andamento, a tela Hoje
+  avisa e oferece os próximos materiais pendentes do tema para continuar.
 - Tema sem materiais pendentes: a sessão é sugerida só com o tema e o foco ("estudo livre").
 - Encerrar com o timer passando dos 30 minutos: a duração real é registrada (o timer mostra o tempo extra).
 - Toques repetidos em "Começar": uma sessão por dia, garantida também no banco.
@@ -168,6 +169,8 @@ A pessoa encontra o que aprendeu antes, buscando nos aprendizados.
 - **FR-009**: Sessões DEVEM ser pesquisáveis (`Searchable`) e listadas com paginação.
 - **FR-010**: A sessão DEVE guardar o nome do tema e o título do material, para o histórico sobreviver a exclusões.
 - **FR-011**: Configurações em registro único, criado com os padrões no primeiro acesso.
+- **FR-013**: A tela Hoje DEVE mostrar até 3 próximos materiais pendentes do tema do dia e permitir trocar o material
+  da sessão em andamento por outro pendente do mesmo tema.
 - **FR-012**: Telas a partir de 360 px, tudo por toque (subir/descer em vez de arrastar), no app instalado; a tela fica
   acesa durante o timer quando o navegador permitir (Wake Lock).
 

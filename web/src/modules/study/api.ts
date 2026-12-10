@@ -16,6 +16,7 @@ export const studyApi = {
   resume: (id: number) => api.post<Session>(`${base}/sessions/${id}/resume`, {}),
   finish: (id: number, input: FinishInput) =>
     api.post<{ session: Session; progress: Progress }>(`${base}/sessions/${id}/finish`, { session: input }),
+  changeItem: (id: number, itemId: number) => api.post<Session>(`${base}/sessions/${id}/change_item`, { item_id: itemId }),
   updateSession: (id: number, input: { learning?: string; rating?: number | null }) =>
     api.patch<Session>(`${base}/sessions/${id}`, { session: input }),
   deleteSession: (id: number) => api.delete(`${base}/sessions/${id}`),
