@@ -6,6 +6,7 @@ Módulos:
 
 - **Códigos**: bloco de notas para colar scripts e trechos de código e encontrá-los rápido.
 - **Iniciativas**: projetos de qualquer tipo (trabalho, jogo, reforma…) com marcos e tarefas.
+- **Estudos**: rotina diária de estudo, com a sessão do dia pronta, timer, trilha por dia da semana e sequência de dias.
 
 ```
 acervo/

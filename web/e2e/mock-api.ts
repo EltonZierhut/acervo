@@ -95,6 +95,27 @@ const overview = {
   competencies: { total: 3, assessments: 3, average_delta: 0.5 },
 }
 
+const studyTopic = {
+  id: 1, name: long, focus: 'Trade-offs, sistemas distribuídos e padrões de integração ' + long, weekdays: [1, 3, 5],
+  position: 1, pending_items: 2, last_studied_on: '2026-01-01', created_at: now, updated_at: now,
+}
+const studyItem = (id: number, done: boolean) => ({
+  id, topic_id: 1, kind: 'book', title: long, url: 'https://exemplo.com/um-endereco-bem-comprido-para-testar-quebra',
+  exercise: 'Exercício ' + long, closing_question: 'Pergunta de fechamento ' + long, position: id,
+  done_at: done ? now : null, created_at: now, updated_at: now,
+})
+const studySession = (id: number, status: string) => ({
+  id, study_date: '2026-01-01', status, topic_id: 1, topic_name: long, item_id: 1, item_title: long, item: studyItem(1, false),
+  elapsed_seconds: 1200, running_since: status === 'in_progress' ? now : null, finished_at: status === 'done' ? now : null,
+  learning: status === 'done' ? 'Aprendizado ' + long : null, rating: status === 'done' ? 4 : null, free_day: false,
+  counts: status === 'done', created_at: now, updated_at: now,
+})
+const studySettings = { daily_minutes: 30, weekly_goal: 5, count_weekends: false, free_days_per_month: 2 }
+const studyToday = {
+  study_date: '2026-01-01', session: null, suggestion: { topic: studyTopic, item: studyItem(1, false) }, topics_count: 1,
+  progress: { streak: 12, week_done: 3, week_goal: 5, free_days_left: 2, min_minutes: 20 }, settings: studySettings,
+}
+
 function respond(method: string, path: string): { status: number; body?: unknown } {
   if (path === '/session') return method === 'GET' ? { status: 200, body: { user: { id: 1, email_address: 'pessoa@exemplo.com' } } } : { status: 204 }
   if (path === '/codes/snippets') return { status: 200, body: { data: [snippet], meta: page1 } }
@@ -106,6 +127,13 @@ function respond(method: string, path: string): { status: number; body?: unknown
   if (/^\/flashcards\/decks\/\d+\/notes$/.test(path)) return { status: 200, body: { data: [flashcardNote], meta: page1 } }
   if (/^\/flashcards\/decks\/\d+\/study$/.test(path)) return { status: 200, body: study }
   if (/^\/flashcards\/notes\/\d+$/.test(path)) return { status: 200, body: flashcardNote }
+  if (path === '/study/today') return { status: 200, body: studyToday }
+  if (path === '/study/topics') return { status: 200, body: { data: [studyTopic, { ...studyTopic, id: 2, weekdays: [] }] } }
+  if (/^\/study\/topics\/\d+\/items$/.test(path)) return { status: 200, body: { data: [studyItem(1, false), studyItem(2, false), studyItem(3, true)] } }
+  if (path === '/study/sessions') {
+    return { status: 200, body: { data: [studySession(1, 'done'), studySession(2, 'in_progress'), { ...studySession(3, 'skipped'), free_day: true }], meta: page1 } }
+  }
+  if (path === '/study/settings') return { status: 200, body: studySettings }
   if (path === '/initiatives/contexts') return { status: 200, body: [context] }
   if (path === '/mentoring/mentorships') return { status: 200, body: { data: [mentorship] } }
   if (/^\/mentoring\/mentorships\/\d+$/.test(path)) return { status: 200, body: mentorship }

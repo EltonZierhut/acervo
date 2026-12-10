@@ -32,3 +32,7 @@ export const UserIcon = () => (
 export const SproutIcon = () => (
   <Icon><path d="M12 21v-9" /><path d="M12 12C12 8 9 5 4 5c0 4 3 7 8 7z" /><path d="M12 14c0-3 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z" /></Icon>
 )
+
+export const BookIcon = () => (
+  <Icon><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z" /><path d="M4 20a2 2 0 0 0 2 2h13v-4" /><path d="M9 7h6" /></Icon>
+)
